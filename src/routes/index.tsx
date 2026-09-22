@@ -5,7 +5,6 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Logo } from "@/components/Logo";
 import { RouteHero } from "@/components/RouteHero";
-import howItWorks from "@/assets/liftclub-how-it-works.png.asset.json";
 
 import {
   MapPin, Users, Shield, Zap, MessageCircle, Star, ArrowRight, Check, Radio,
@@ -18,6 +17,11 @@ export const Route = createFileRoute("/")({
       { name: "description", content: "LiftClub connects South African commuters heading the same way. Verified drivers, live tracking, fares that beat solo driving or a daily Uber." },
       { property: "og:title", content: "LiftClub — Share the ride. Split the cost." },
       { property: "og:description", content: "Verified commuter carpools with live tracking. Cheaper than solo driving. Cheaper than a daily Uber." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+    links: [
+      { rel: "preload", href: "/liftclub-how-it-works.webp", as: "image", type: "image/webp" },
     ],
   }),
   component: Landing,
@@ -154,14 +158,16 @@ function Landing() {
           <h2 className="mt-2 font-display text-3xl tracking-tight text-[color:var(--asphalt)] md:text-4xl">
             From posting a trip to riding together.
           </h2>
-          <figure className="mt-8 overflow-hidden rounded-2xl border border-[color:var(--asphalt)]/10 bg-white shadow-sm">
+          <figure className="walkthrough-frame mt-8 overflow-hidden rounded-2xl border border-[color:var(--asphalt)]/10 bg-white shadow-sm">
             <img
-              src={howItWorks.url}
+              src="/liftclub-how-it-works.webp"
               alt="How LiftClub works: drivers set a route, publish it and accept riders; riders search, choose a ride and request a seat; safe, affordable, eco-friendly community travel."
-              width={1404}
-              height={1064}
-              loading="lazy"
-              className="w-full"
+              width={786}
+              height={586}
+              loading="eager"
+              decoding="async"
+              fetchPriority="high"
+              className="walkthrough-image w-full"
             />
           </figure>
         </div>

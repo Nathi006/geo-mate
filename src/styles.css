@@ -145,8 +145,24 @@
   0%, 100% { opacity: 1; }
   50% { opacity: 0.55; }
 }
+@keyframes walkthrough-arrive {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.walkthrough-frame {
+  animation: walkthrough-arrive 700ms ease-out both;
+}
+.walkthrough-image {
+  display: block;
+  transition: transform 500ms ease;
+}
+.walkthrough-frame:hover .walkthrough-image {
+  transform: scale(1.012);
+}
 @media (prefers-reduced-motion: reduce) {
   [data-animate] { animation: none !important; stroke-dashoffset: 0 !important; }
+  .walkthrough-frame { animation: none; }
+  .walkthrough-image { transition: none; }
 }
 
 /* Leaflet tweaks */

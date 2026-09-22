@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Star, MapPin } from "lucide-react";
+import { MapPin } from "lucide-react";
 
 /**
  * Dispatch-console hero: real street photo + SVG route that draws itself,
@@ -91,21 +91,12 @@ export function RouteHero() {
         )}
       </svg>
 
-      {/* LIVE pill */}
-      <div className="absolute left-5 top-5 flex items-center gap-2 rounded-full border border-[color:var(--transit)]/40 bg-[color:var(--asphalt)]/70 px-3 py-1.5 backdrop-blur">
-        <span className="relative flex h-2 w-2">
-          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[color:var(--transit)] opacity-70" />
-          <span className="relative inline-flex h-2 w-2 rounded-full bg-[color:var(--transit)]" />
-        </span>
-        <span className="font-mono-num text-[11px] font-medium uppercase tracking-widest text-white">LIVE · 08:42</span>
-      </div>
-
       {/* Endpoint labels */}
       <div className="pointer-events-none absolute left-4 bottom-40 rounded-md bg-[color:var(--asphalt)]/85 px-2 py-1 text-[11px] font-medium uppercase tracking-wider text-white/90 backdrop-blur">
-        Reading
+        Braamfontein
       </div>
       <div className="pointer-events-none absolute right-4 top-16 rounded-md bg-[color:var(--signal)] px-2 py-1 text-[11px] font-semibold uppercase tracking-wider text-[color:var(--asphalt)]">
-        London Bridge
+        Sandton
       </div>
 
       {/* Bottom info bar */}
@@ -113,12 +104,10 @@ export function RouteHero() {
         <div className="min-w-0">
           <p className="flex items-center gap-2 truncate text-sm font-semibold text-white">
             <MapPin className="h-3.5 w-3.5 text-[color:var(--signal)]" />
-            Reading → London Bridge
+            Braamfontein → Sandton
           </p>
           <p className="mt-1 flex items-center gap-3 text-[11px] uppercase tracking-wider text-white/60">
-            <span className="font-mono-num">4.2 km detour</span>
-            <span className="text-white/25">·</span>
-            <span className="flex items-center gap-1"><Star className="h-3 w-3 fill-[color:var(--signal)] text-[color:var(--signal)]" /> 4.9</span>
+            <span className="font-mono-num">R35 per seat</span>
             <span className="text-white/25">·</span>
             <span className="font-mono-num text-[color:var(--transit)]">2 seats</span>
           </p>

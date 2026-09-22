@@ -10,7 +10,7 @@ import { Card } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Logo } from "@/components/Logo";
 import { toast } from "sonner";
-import { Loader2, Mail, Phone, Lock } from "lucide-react";
+import { Loader2, Mail, Lock } from "lucide-react";
 
 export const Route = createFileRoute("/auth")({
   ssr: false,
@@ -18,6 +18,10 @@ export const Route = createFileRoute("/auth")({
     meta: [
       { title: "Sign in · LiftClub" },
       { name: "description", content: "Sign in or create your LiftClub commuter account." },
+      { property: "og:title", content: "Sign in · LiftClub" },
+      { property: "og:description", content: "Sign in or create your LiftClub commuter account." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: AuthPage,
@@ -48,12 +52,6 @@ function AuthPage() {
               <SignUpForm />
             </TabsContent>
           </Tabs>
-          <div className="my-6 flex items-center gap-3 text-xs text-muted-foreground">
-            <div className="h-px flex-1 bg-border" /> OR <div className="h-px flex-1 bg-border" />
-          </div>
-          <PhoneSection />
-
-
         </Card>
         <p className="mt-4 text-center text-xs text-muted-foreground">
           By continuing you agree to LiftClub's terms and privacy policy.
@@ -200,56 +198,5 @@ function SignUpForm() {
         {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <><Lock className="mr-2 h-4 w-4" /> Create account</>}
       </Button>
     </form>
-  );
-}
-
-
-function PhoneSection() {
-  const [phone, setPhone] = useState("");
-  const [otp, setOtp] = useState("");
-  const [sent, setSent] = useState(false);
-  const [busy, setBusy] = useState(false);
-  return (
-    <div className="mt-3 space-y-2">
-      <Label className="text-xs text-muted-foreground">Or use phone (SMS provider required)</Label>
-      <div className="flex gap-2">
-        <Input
-          placeholder="+44 7… "
-          value={phone}
-          onChange={(e) => setPhone(e.target.value)}
-          className="flex-1"
-        />
-        <Button
-          type="button"
-          variant="outline"
-          disabled={busy || !phone}
-          onClick={async () => {
-            setBusy(true);
-            const { error } = await supabase.auth.signInWithOtp({ phone });
-            setBusy(false);
-            if (error) toast.error(error.message); else { setSent(true); toast.success("Code sent"); }
-          }}
-        >
-          <Phone className="h-4 w-4" />
-        </Button>
-      </div>
-      {sent && (
-        <div className="flex gap-2">
-          <Input placeholder="6-digit code" value={otp} onChange={(e) => setOtp(e.target.value)} />
-          <Button
-            type="button"
-            disabled={busy || otp.length < 4}
-            onClick={async () => {
-              setBusy(true);
-              const { error } = await supabase.auth.verifyOtp({ phone, token: otp, type: "sms" });
-              setBusy(false);
-              if (error) toast.error(error.message);
-            }}
-          >
-            Verify
-          </Button>
-        </div>
-      )}
-    </div>
   );
 }
