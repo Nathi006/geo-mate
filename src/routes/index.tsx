@@ -162,8 +162,8 @@ function Landing() {
             <img
               src="/liftclub-how-it-works.webp"
               alt="How LiftClub works: drivers set a route, publish it and accept riders; riders search, choose a ride and request a seat; safe, affordable, eco-friendly community travel."
-              width={1404}
-              height={1064}
+              width={786}
+              height={586}
               loading="eager"
               decoding="async"
               fetchPriority="high"
