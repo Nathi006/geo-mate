@@ -23,7 +23,7 @@ export function NextStepsPanel({ v, dark }: { v: VerificationInfo; dark?: boolea
       <div className="mb-3 flex items-center justify-between">
         <h2 className="flex items-center gap-2 text-lg font-semibold">
           <ShieldCheck className="h-4 w-4" />
-          {v.role === "driver" ? "Driver readiness" : "Rider readiness"}
+          {v.role === "driver" ? "Driver checklist" : "Rider checklist"}
         </h2>
         <Badge variant={outstanding.length === 0 ? "default" : "secondary"}>
           {outstanding.length === 0 ? "All clear" : `${outstanding.length} to do`}
@@ -68,48 +68,45 @@ type Step = {
 };
 
 function driverSteps(v: VerificationInfo): Step[] {
-  const kyc: Step =
-    v.driverStatus === "approved"
-      ? { title: "Driver KYC approved", detail: "Licence, vehicle and banking details verified by an admin.", state: "done" }
+  const badge: Step =
+    v.driverStatus === "approved" || v.verified
+      ? { title: "Verified badge earned", detail: "Riders see a Verified badge on your profile.", state: "done" }
       : v.driverStatus === "pending"
-        ? { title: "Driver KYC under review", detail: "An admin is checking your documents. You can't post rides yet.", state: "pending" }
-        : v.driverStatus === "rejected"
-          ? { title: "Driver KYC rejected", detail: "Fix the issues an admin flagged and resubmit your documents.", state: "rejected", action: { to: "/become-driver", label: "Resubmit documents" } }
-          : { title: "Upload driver documents", detail: "Licence, vehicle registration, vehicle photos and banking details.", state: "todo", action: { to: "/become-driver", label: "Start driver KYC" } };
+        ? { title: "Verified badge under review", detail: "Optional. You can already post rides while we check your documents.", state: "pending" }
+        : { title: "Get a Verified badge (optional)", detail: "Add your licence and vehicle details. Riders trust verified drivers more.", state: "todo", action: { to: "/become-driver", label: "Add vehicle details" } };
 
   return [
-    kyc,
     {
-      title: "Post your first ride",
-      detail:
-        v.driverStatus === "approved"
-          ? "You're cleared to publish rides and accept riders."
-          : "Unlocks as soon as your driver KYC is approved.",
-      state: v.driverStatus === "approved" ? "done" : "todo",
-      ...(v.driverStatus === "approved" ? { action: { to: "/post-ride", label: "Post a ride" } } : {}),
+      title: "Driver account active",
+      detail: "You can post rides and accept riders right away.",
+      state: "done",
     },
+    {
+      title: "Offer your first lift",
+      detail: "Set your route, time, seats and price per seat.",
+      state: "todo",
+      action: { to: "/post-ride", label: "Post a ride" },
+    },
+    badge,
   ];
 }
 
 function riderSteps(v: VerificationInfo): Step[] {
-  const kyc: Step = v.verified
-    ? { title: "Identity verified", detail: "You can book unlimited rides.", state: "done" }
+  const badge: Step = v.verified
+    ? { title: "Verified badge earned", detail: "Drivers see a Verified badge on your profile.", state: "done" }
     : v.riderStatus === "pending"
-      ? { title: "Identity check under review", detail: `An admin is reviewing your ID and selfie. Until then you can hold ${v.bookingLimit} active booking.`, state: "pending" }
-      : v.riderStatus === "rejected"
-        ? { title: "Identity check rejected", detail: "Re-upload a clear ID document and selfie.", state: "rejected", action: { to: "/verify-identity", label: "Resubmit ID" } }
-        : { title: "Verify your identity", detail: `Upload your ID and a selfie. Unverified riders are limited to ${v.bookingLimit} active booking.`, state: "todo", action: { to: "/verify-identity", label: "Verify identity" } };
+      ? { title: "Verified badge under review", detail: "Optional. You can keep booking rides while we check your ID.", state: "pending" }
+      : { title: "Get a Verified badge (optional)", detail: "Add your ID so drivers know who they're picking up.", state: "todo", action: { to: "/verify-identity", label: "Add ID" } };
 
   return [
-    kyc,
     {
       title: "Book a ride",
-      detail:
-        v.bookingLimit !== null && v.activeBookings >= v.bookingLimit
-          ? `Booking limit reached (${v.activeBookings}/${v.bookingLimit}). Verify your identity to book more.`
-          : `You have ${v.activeBookings} active booking${v.activeBookings === 1 ? "" : "s"}.`,
+      detail: v.activeBookings > 0
+        ? `You have ${v.activeBookings} active booking${v.activeBookings === 1 ? "" : "s"}.`
+        : "Search for drivers heading your way and request a seat.",
       state: v.activeBookings > 0 ? "done" : "todo",
       action: { to: "/search", label: "Find a ride" },
     },
+    badge,
   ];
 }

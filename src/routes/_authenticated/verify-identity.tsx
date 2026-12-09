@@ -62,7 +62,7 @@ function VerifyIdentity() {
       : await supabase.from("rider_verifications").insert(payload);
     setSaving(false);
     if (error) return toast.error(error.message);
-    toast.success("Submitted for admin review!");
+    toast.success("Submitted! Keep booking rides while we review it.");
     setV((s) => ({ ...s, status: "pending" }));
   }
 
@@ -72,8 +72,8 @@ function VerifyIdentity() {
     <div className="min-h-screen bg-background">
       <Header />
       <main className="mx-auto max-w-2xl px-4 py-8 animate-fade-in">
-        <h1 className="text-3xl font-bold">Verify your identity</h1>
-        <p className="text-muted-foreground">Upload your ID and a selfie so admins can verify you.</p>
+        <h1 className="text-3xl font-bold">Get a Verified badge <span className="text-base font-normal text-muted-foreground">(optional)</span></h1>
+        <p className="text-muted-foreground">You can already book rides. Adding your ID and a selfie earns a Verified badge, so drivers know who they're picking up.</p>
 
         {v.status && (
           <Card className="mt-4 p-4">
@@ -82,8 +82,8 @@ function VerifyIdentity() {
               {v.status === "pending" && <Badge variant="secondary" className="gap-1"><Clock className="h-3 w-3" />Under review</Badge>}
               {v.status === "rejected" && <Badge variant="destructive" className="gap-1"><XCircle className="h-3 w-3" />Rejected</Badge>}
               <span className="text-sm text-muted-foreground">
-                {v.status === "approved" && "You're verified."}
-                {v.status === "pending" && "Admin is reviewing your submission."}
+                {v.status === "approved" && "Drivers see a Verified badge on your profile."}
+                {v.status === "pending" && "We're checking your ID. You can keep booking rides."}
                 {v.status === "rejected" && "Please update and resubmit."}
               </span>
             </div>
@@ -109,7 +109,7 @@ function VerifyIdentity() {
 
           {!readOnly && (
             <Button onClick={submit} disabled={saving} className="brand-gradient text-white">
-              {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <><Upload className="mr-2 h-4 w-4" />Submit for review</>}
+              {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <><Upload className="mr-2 h-4 w-4" />Submit for Verified badge</>}
             </Button>
           )}
           {v.status === "rejected" && (

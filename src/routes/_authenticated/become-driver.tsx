@@ -9,7 +9,8 @@ import { Badge } from "@/components/ui/badge";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { toast } from "sonner";
-import { Loader2, Upload, ShieldCheck, Clock, XCircle } from "lucide-react";
+import { Loader2, Upload, ShieldCheck, Clock, XCircle, Car, CheckCircle2, ArrowRight } from "lucide-react";
+import { useVerification, setMyRole } from "@/lib/useVerification";
 
 export const Route = createFileRoute("/_authenticated/become-driver")({
   component: BecomeDriver,
@@ -32,6 +33,18 @@ function BecomeDriver() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [app, setApp] = useState<App>({ vehicle_photos: [] });
+  const verification = useVerification(user?.id);
+  const [switching, setSwitching] = useState(false);
+  const isDriver = verification.role === "driver";
+
+  async function switchRole(role: "rider" | "driver") {
+    setSwitching(true);
+    const { error } = await setMyRole(role);
+    setSwitching(false);
+    if (error) return toast.error(error, { duration: 8000 });
+    toast.success(role === "driver" ? "You're now a driver. Post your first lift!" : "Switched back to a rider account.");
+    verification.reload();
+  }
 
   useEffect(() => {
     if (!user) return;
@@ -72,7 +85,7 @@ function BecomeDriver() {
       "vehicle_color","vehicle_plate","bank_name","bank_account_holder","bank_account_number","bank_branch_code",
     ];
     const missing = required.filter((k) => !app[k]);
-    if (missing.length) return toast.error("Please complete all fields and uploads.");
+    if (missing.length) return toast.error("Please complete all fields and uploads to apply for the Verified badge.");
     if (!(app.vehicle_photos ?? []).length) return toast.error("Add at least one vehicle photo.");
 
     setSaving(true);
@@ -83,35 +96,60 @@ function BecomeDriver() {
       : await supabase.from("driver_applications").insert(payload);
     setSaving(false);
     if (error) return toast.error(error.message);
-    toast.success("Application submitted for admin review!");
+    toast.success("Submitted! Keep driving while we review it for your Verified badge.");
     setApp((a) => ({ ...a, status: "pending" }));
   }
 
-  if (loading) return <div className="flex min-h-screen items-center justify-center"><Loader2 className="h-5 w-5 animate-spin" /></div>;
+  if (loading || verification.loading) return <div className="flex min-h-screen items-center justify-center"><Loader2 className="h-5 w-5 animate-spin" /></div>;
 
   return (
     <div className="min-h-screen bg-background">
       <Header />
       <main className="mx-auto max-w-3xl px-4 py-8">
-        <h1 className="text-3xl font-bold">Become a verified driver</h1>
-        <p className="text-muted-foreground">Upload your documents so admins can approve you to post rides.</p>
+        <h1 className="text-3xl font-bold">Drive with LiftClub</h1>
+        <p className="text-muted-foreground">Fill your empty seats on the commute you already make, and split the cost of fuel.</p>
+
+        <Card className="mt-6 rounded-2xl p-5">
+          {isDriver ? (
+            <div className="flex flex-wrap items-center gap-4">
+              <span className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-emerald-600 text-white"><CheckCircle2 className="h-5 w-5" /></span>
+              <div className="flex-1">
+                <p className="font-semibold">Your driver account is active</p>
+                <p className="text-sm text-muted-foreground">You can post rides and accept riders right now.</p>
+              </div>
+              <Button asChild className="rounded-full brand-gradient text-white"><Link to="/post-ride">Post a ride <ArrowRight className="ml-2 h-4 w-4" /></Link></Button>
+              <Button variant="ghost" size="sm" disabled={switching} onClick={() => switchRole("rider")}>Switch back to rider</Button>
+            </div>
+          ) : (
+            <div className="flex flex-wrap items-center gap-4">
+              <span className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-[color:var(--signal)] text-white"><Car className="h-5 w-5" /></span>
+              <div className="flex-1">
+                <p className="font-semibold">Become a driver in one tap</p>
+                <p className="text-sm text-muted-foreground">No waiting for approval. Switch back to riding whenever you like.</p>
+              </div>
+              <Button disabled={switching} onClick={() => switchRole("driver")} className="rounded-full brand-gradient text-white">
+                {switching ? <Loader2 className="h-4 w-4 animate-spin" /> : "Become a driver"}
+              </Button>
+            </div>
+          )}
+        </Card>
+
+        <h2 className="mt-10 flex items-center gap-2 text-xl font-semibold"><ShieldCheck className="h-5 w-5 text-[color:var(--signal)]" />Get a Verified badge <span className="text-sm font-normal text-muted-foreground">(optional)</span></h2>
+        <p className="text-sm text-muted-foreground">Riders are more likely to book drivers with a Verified badge. Add your documents and we'll review them. You can keep driving in the meantime.</p>
 
         {app.status && (
           <Card className="mt-4 p-4">
             <div className="flex items-center gap-3">
-              {app.status === "approved" && <Badge className="bg-[color:var(--brand-green)] text-white gap-1"><ShieldCheck className="h-3 w-3" />Approved</Badge>}
+              {app.status === "approved" && <Badge className="bg-[color:var(--brand-green)] text-white gap-1"><ShieldCheck className="h-3 w-3" />Verified</Badge>}
               {app.status === "pending" && <Badge variant="secondary" className="gap-1"><Clock className="h-3 w-3" />Under review</Badge>}
               {app.status === "rejected" && <Badge variant="destructive" className="gap-1"><XCircle className="h-3 w-3" />Rejected</Badge>}
               <span className="text-sm text-muted-foreground">
-                {app.status === "approved" && "You can post rides."}
-                {app.status === "pending" && "Admin is reviewing your application."}
-                {app.status === "rejected" && "Please update your info and resubmit."}
+                {app.status === "approved" && "Riders see a Verified badge on your profile."}
+                {app.status === "pending" && "We're checking your documents. You can keep driving."}
+                {app.status === "rejected" && "We couldn't verify these documents. Update them and resubmit."}
               </span>
             </div>
             {app.admin_notes && <p className="mt-2 text-sm"><b>Admin notes:</b> {app.admin_notes}</p>}
-            {app.status === "approved" && (
-              <Button asChild className="mt-3 brand-gradient text-white"><Link to="/post-ride">Post your first ride</Link></Button>
-            )}
           </Card>
         )}
 
@@ -155,7 +193,7 @@ function BecomeDriver() {
 
           {!readOnly && (
             <Button onClick={submit} disabled={saving} className="brand-gradient text-white">
-              {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <><Upload className="mr-2 h-4 w-4" />Submit for review</>}
+              {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <><Upload className="mr-2 h-4 w-4" />Submit for Verified badge</>}
             </Button>
           )}
           {app.status === "rejected" && (

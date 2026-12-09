@@ -1,4 +1,4 @@
-# LiftClub — Post-Deploy Security Verification Checklist
+ # LiftClub — Post-Deploy Security Verification Checklist
 
 Run these end-to-end against the **published** site (not just preview) with two
 real accounts: `driverA@test` and `riderB@test`. A third `attacker@test`

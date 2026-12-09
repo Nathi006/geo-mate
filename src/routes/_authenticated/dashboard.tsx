@@ -6,7 +6,7 @@ import { useAuth } from "@/lib/auth";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Plus, Search, MapPin, Clock, Users, Bell, ShieldCheck } from "lucide-react";
+import { Plus, Search, MapPin, Clock, Users, Bell, Car } from "lucide-react";
 import { format } from "date-fns";
 import { useVerification, canPostRide, canRequestSeat } from "@/lib/useVerification";
 import { NextStepsPanel } from "@/components/NextStepsPanel";
@@ -90,27 +90,15 @@ function Dashboard() {
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
-            <Button asChild variant="outline"><Link to="/search"><Search className="mr-2 h-4 w-4" />Find a ride</Link></Button>
-            {role === "driver" && (
-              postRide.allowed ? (
-                <Button asChild className="brand-gradient text-white"><Link to="/post-ride"><Plus className="mr-2 h-4 w-4" />Post a ride</Link></Button>
-              ) : (
-                <Button asChild variant="outline" title={postRide.reason}>
-                  <Link to="/become-driver"><ShieldCheck className="mr-2 h-4 w-4" />Complete driver KYC</Link>
-                </Button>
-              )
-            )}
-            {role === "rider" && !verification.verified && (
-              <Button asChild className="brand-gradient text-white"><Link to="/verify-identity"><ShieldCheck className="mr-2 h-4 w-4" />Verify identity</Link></Button>
+            <Button asChild variant="outline" className="rounded-full"><Link to="/search"><Search className="mr-2 h-4 w-4" />Find a ride</Link></Button>
+            {postRide.allowed ? (
+              <Button asChild className="rounded-full brand-gradient text-white"><Link to="/post-ride"><Plus className="mr-2 h-4 w-4" />Post a ride</Link></Button>
+            ) : (
+              <Button asChild variant="outline" className="rounded-full"><Link to="/become-driver"><Car className="mr-2 h-4 w-4" />Offer a lift</Link></Button>
             )}
           </div>
         </div>
 
-        {!postRide.allowed && role === "driver" && (
-          <div className="mb-6 rounded-lg border border-amber-400/30 bg-amber-500/10 p-3 text-sm text-amber-200">
-            {postRide.reason}
-          </div>
-        )}
         {role === "rider" && !seatRequest.allowed && (
           <div className="mb-6 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
             {seatRequest.reason}

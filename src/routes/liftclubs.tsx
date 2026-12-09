@@ -8,10 +8,12 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
-import { useVerification } from "@/lib/useVerification";
 import { MapPin, ArrowRight, Users, Lock, Search, Loader2 } from "lucide-react";
 
 export const Route = createFileRoute("/liftclubs")({
+  validateSearch: (s: Record<string, unknown>): { q?: string } => ({
+    q: typeof s.q === "string" && s.q.trim() ? s.q.trim().slice(0, 100) : undefined,
+  }),
   ssr: false,
   head: () => ({
     meta: [
@@ -48,10 +50,10 @@ type Group = {
 
 function Liftclubs() {
   const { user } = useAuth();
-  const v = useVerification(user?.id);
   const [rides, setRides] = useState<Ride[]>([]);
   const [groups, setGroups] = useState<Group[]>([]);
-  const [q, setQ] = useState("");
+  const initialQ = Route.useSearch().q ?? "";
+  const [q, setQ] = useState(initialQ);
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState<"rides" | "clubs">("rides");
 
@@ -81,7 +83,7 @@ function Liftclubs() {
   const shownRides = rides.filter((r) => !q || match(r.origin_label) || match(r.destination_label));
   const shownGroups = groups.filter((g) => !q || match(g.name) || match(g.origin_label) || match(g.destination_label));
 
-  const canInteract = !!user && v.verified;
+  const canInteract = !!user;
 
   return (
     <div className="min-h-screen bg-background text-foreground">
@@ -92,7 +94,7 @@ function Liftclubs() {
           <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-white/50">Live board</p>
           <h1 className="mt-2 font-display text-3xl text-white md:text-5xl">Lift clubs & rides</h1>
           <p className="mt-3 max-w-xl text-sm text-white/70">
-            Everything posted on LiftClub is listed here. Browsing is open to everyone — booking a seat or joining a club needs a verified account.
+            Everything posted on LiftClub is listed here. Browsing is open to everyone. Create a free account to book a seat or join a club.
           </p>
           <div className="mt-6 flex max-w-md items-center gap-2 rounded-md bg-white/10 px-3 ring-1 ring-white/15">
             <Search className="h-4 w-4 text-white/60" />
@@ -111,16 +113,10 @@ function Liftclubs() {
           <div className="mb-6 flex flex-col items-start gap-3 rounded-lg border border-[color:var(--signal)]/30 bg-[color:var(--sky-tint)] p-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-start gap-2 text-sm">
               <Lock className="mt-0.5 h-4 w-4 shrink-0 text-[color:var(--signal)]" />
-              <span>
-                {!user
-                  ? "You're browsing as a guest. Create an account to book seats, chat with drivers and see live tracking."
-                  : "Your account isn't verified yet. Finish your KYC upload — an admin verifies it, then booking and posting unlock."}
-              </span>
+              <span>You're browsing as a guest. Create a free account to book seats, chat with drivers and see live tracking.</span>
             </div>
             <Button asChild className="brand-gradient">
-              <Link to={!user ? "/auth" : v.role === "driver" ? "/become-driver" : "/verify-identity"}>
-                {!user ? "Create account" : "Complete verification"}
-              </Link>
+              <Link to="/auth" search={{ mode: "signup" }}>Create account</Link>
             </Button>
           </div>
         )}
@@ -189,7 +185,7 @@ function Liftclubs() {
                             </Button>
                           ) : (
                             <Button asChild size="sm" variant="outline" className="w-full">
-                              <Link to="/auth"><Lock className="mr-2 h-3 w-3" /> Verify to book</Link>
+                              <Link to="/auth" search={{ mode: "signup" }}><Lock className="mr-2 h-3 w-3" /> Sign up to book</Link>
                             </Button>
                           )}
                         </div>
@@ -224,7 +220,7 @@ function Liftclubs() {
                     </Button>
                   ) : (
                     <Button asChild size="sm" variant="outline" className="w-full">
-                      <Link to="/auth"><Lock className="mr-2 h-3 w-3" /> Verify to join</Link>
+                      <Link to="/auth" search={{ mode: "signup" }}><Lock className="mr-2 h-3 w-3" /> Sign up to join</Link>
                     </Button>
                   )}
                 </div>

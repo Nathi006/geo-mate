@@ -1,5 +1,5 @@
-import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useState } from "react";
 import { Header } from "@/components/Header";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -13,7 +13,8 @@ import { getRoute, coordsToWKT, pointToWKT, type GeocodeResult, formatDistance, 
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { toast } from "sonner";
-import { Loader2, Route as RouteIcon, ShieldCheck } from "lucide-react";
+import { Loader2, Route as RouteIcon, Car } from "lucide-react";
+import { useVerification, setMyRole, explainRideInsertError } from "@/lib/useVerification";
 
 export const Route = createFileRoute("/_authenticated/post-ride")({
   component: PostRide,
@@ -22,7 +23,9 @@ export const Route = createFileRoute("/_authenticated/post-ride")({
 function PostRide() {
   const { user } = useAuth();
   const navigate = useNavigate();
-  const [driverStatus, setDriverStatus] = useState<"loading" | "none" | "pending" | "approved" | "rejected">("loading");
+  const verification = useVerification(user?.id);
+  const [switching, setSwitching] = useState(false);
+  const isDriver = !verification.loading && verification.role === "driver";
   const [origin, setOrigin] = useState<GeocodeResult | null>(null);
   const [destination, setDestination] = useState<GeocodeResult | null>(null);
   const [departAt, setDepartAt] = useState(() => {
@@ -37,13 +40,14 @@ function PostRide() {
   const [routing, setRouting] = useState(false);
   const [saving, setSaving] = useState(false);
 
-  useEffect(() => {
-    if (!user) return;
-    (async () => {
-      const { data } = await supabase.from("driver_applications").select("status").eq("user_id", user.id).maybeSingle();
-      setDriverStatus((data?.status as any) ?? "none");
-    })();
-  }, [user]);
+  const becomeDriver = async () => {
+    setSwitching(true);
+    const { error } = await setMyRole("driver");
+    setSwitching(false);
+    if (error) { toast.error(error, { duration: 8000 }); return; }
+    toast.success("You're now a driver. Post your first lift!");
+    verification.reload();
+  };
 
   const computeRoute = async () => {
     if (!origin || !destination) return;
@@ -55,8 +59,8 @@ function PostRide() {
 
   const submit = async () => {
     if (!user || !origin || !destination) return;
-    if (driverStatus !== "approved") {
-      toast.error("Only verified drivers can post rides. Complete driver verification first.");
+    if (!isDriver) {
+      toast.error("Switch to a driver account to offer lifts.");
       return;
     }
     setSaving(true);
@@ -79,7 +83,7 @@ function PostRide() {
     };
     const { data, error } = await supabase.from("rides").insert(payload).select("id").single();
     setSaving(false);
-    if (error) { toast.error(error.message); return; }
+    if (error) { toast.error(explainRideInsertError(error.message), { duration: 8000 }); return; }
     toast.success("Ride posted!");
     navigate({ to: "/ride/$id", params: { id: data!.id } });
   };
@@ -96,31 +100,27 @@ function PostRide() {
         <h1 className="text-3xl font-bold">Post a ride</h1>
         <p className="mt-1 text-muted-foreground">Share your commute and pick up riders heading your way.</p>
 
-        {driverStatus !== "approved" && (
-          <Card className="mt-6 border-amber-300 bg-amber-50 p-5">
+        {!verification.loading && !isDriver && (
+          <Card className="mt-6 rounded-2xl border-[color:var(--signal)]/25 bg-[color:var(--sky-tint)] p-5">
             <div className="flex items-start gap-3">
-              <ShieldCheck className="mt-1 h-5 w-5 text-amber-700" />
+              <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[color:var(--signal)] text-white">
+                <Car className="h-5 w-5" />
+              </span>
               <div className="flex-1">
-                <p className="font-semibold text-amber-900">
-                  {driverStatus === "loading" && "Checking your driver status…"}
-                  {driverStatus === "none" && "You're not verified as a driver yet"}
-                  {driverStatus === "pending" && "Your driver application is under review"}
-                  {driverStatus === "rejected" && "Your driver application was rejected"}
+                <p className="font-semibold">Offer lifts as a driver</p>
+                <p className="text-sm text-muted-foreground">
+                  Your account is set up for riding. Switch to a driver account to post your route and fill your empty seats.
+                  No paperwork needed to get started. You can switch back any time.
                 </p>
-                <p className="text-sm text-amber-800">
-                  Only verified drivers can post rides. Upload your driver's licence, vehicle registration, vehicle photos and banking details for admin approval.
-                </p>
-                {driverStatus !== "loading" && driverStatus !== "pending" && (
-                  <Button asChild className="mt-3 brand-gradient text-white">
-                    <Link to="/become-driver">Start verification</Link>
-                  </Button>
-                )}
+                <Button onClick={becomeDriver} disabled={switching} className="mt-3 rounded-full brand-gradient text-white">
+                  {switching ? <Loader2 className="h-4 w-4 animate-spin" /> : "Become a driver"}
+                </Button>
               </div>
             </div>
           </Card>
         )}
 
-        <div className={"mt-6 grid gap-6 lg:grid-cols-[1fr_1.2fr] " + (driverStatus !== "approved" ? "pointer-events-none opacity-50" : "")}>
+        <div className={"mt-6 grid gap-6 lg:grid-cols-[1fr_1.2fr] " + (!isDriver ? "pointer-events-none opacity-50" : "")}>
           <Card className="space-y-4 p-5">
             <div className="space-y-1.5">
               <Label>From</Label>

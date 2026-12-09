@@ -66,7 +66,7 @@ export function EmergencyButton({ rideId }: { rideId?: string }) {
       <Button
         type="button"
         onClick={() => setOpen(true)}
-        className="fixed bottom-5 right-5 z-50 h-14 w-14 rounded-full bg-red-600 p-0 text-white shadow-2xl ring-4 ring-red-600/30 hover:bg-red-700 animate-pulse"
+        className="fixed bottom-24 right-4 z-50 md:bottom-5 md:right-5 h-14 w-14 rounded-full bg-red-600 p-0 text-white shadow-2xl ring-4 ring-red-600/30 hover:bg-red-700 animate-pulse"
         aria-label="Emergency — call SAPS"
         title="Emergency — call 10111"
       >

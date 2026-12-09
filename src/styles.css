@@ -168,3 +168,8 @@
 /* Leaflet tweaks */
 .leaflet-container { font-family: inherit; border-radius: var(--radius-lg); }
 .leaflet-control-attribution { font-size: 10px !important; }
+
+/* Room for the mobile bottom tab bar (see Header.tsx → MobileTabBar) */
+@media (max-width: 767px) {
+  body { padding-bottom: calc(4rem + env(safe-area-inset-bottom)); }
+}
